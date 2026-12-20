@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}All queues{% endblock %}
+{% block content %}
+<h1>Queues</h1>
+<p class="lead">Open tickets waiting in each queue. Low-confidence tickets wait in Triage for a human decision.</p>
+<div class="grid">
+  {% for q in queues %}
+    <a class="card qcard" href="/queues/{{ q.slug }}">
+      <span class="qname">{{ q.name }}</span>
+      <span class="qnum">{{ q.open }}</span>
+      <span class="muted">open</span>
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

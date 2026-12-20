@@ -1,0 +1,168 @@
+{
+  "keyword": {
+    "security_precision": 1.0,
+    "security_recall": 0.293,
+    "security_f1": 0.453,
+    "true_positives": 12,
+    "false_negatives": 29,
+    "false_security_escalations": 0,
+    "true_negatives": 45,
+    "critical_total": 17,
+    "critical_missed": 12,
+    "critical_miss_rate": 0.706,
+    "confusion_matrix_rows_true_cols_predicted": {
+      "security": {
+        "security": 10,
+        "account": 11,
+        "billing": 2,
+        "technical": 1,
+        "other": 17
+      },
+      "account": {
+        "security": 0,
+        "account": 9,
+        "billing": 0,
+        "technical": 0,
+        "other": 2
+      },
+      "billing": {
+        "security": 0,
+        "account": 0,
+        "billing": 9,
+        "technical": 0,
+        "other": 3
+      },
+      "technical": {
+        "security": 0,
+        "account": 1,
+        "billing": 0,
+        "technical": 7,
+        "other": 4
+      },
+      "other": {
+        "security": 0,
+        "account": 0,
+        "billing": 0,
+        "technical": 0,
+        "other": 10
+      }
+    },
+    "by_group": {
+      "A_clear": {
+        "rows": 8,
+        "to_security_queue": 8
+      },
+      "B_no_keyword": {
+        "rows": 20,
+        "to_security_queue": 1
+      },
+      "C_phish": {
+        "rows": 9,
+        "to_security_queue": 1
+      },
+      "D_question": {
+        "rows": 4,
+        "to_security_queue": 2
+      },
+      "E_billing": {
+        "rows": 12,
+        "to_security_queue": 0
+      },
+      "E_technical": {
+        "rows": 12,
+        "to_security_queue": 0
+      },
+      "E_account": {
+        "rows": 11,
+        "to_security_queue": 0
+      },
+      "E_other": {
+        "rows": 10,
+        "to_security_queue": 0
+      }
+    }
+  },
+  "hybrid": {
+    "security_precision": 1.0,
+    "security_recall": 0.659,
+    "security_f1": 0.794,
+    "true_positives": 27,
+    "false_negatives": 14,
+    "false_security_escalations": 0,
+    "true_negatives": 45,
+    "critical_total": 17,
+    "critical_missed": 12,
+    "critical_miss_rate": 0.706,
+    "confusion_matrix_rows_true_cols_predicted": {
+      "security": {
+        "security": 26,
+        "account": 9,
+        "billing": 1,
+        "technical": 1,
+        "other": 4
+      },
+      "account": {
+        "security": 0,
+        "account": 9,
+        "billing": 0,
+        "technical": 0,
+        "other": 2
+      },
+      "billing": {
+        "security": 0,
+        "account": 0,
+        "billing": 9,
+        "technical": 0,
+        "other": 3
+      },
+      "technical": {
+        "security": 0,
+        "account": 1,
+        "billing": 0,
+        "technical": 7,
+        "other": 4
+      },
+      "other": {
+        "security": 0,
+        "account": 0,
+        "billing": 0,
+        "technical": 0,
+        "other": 10
+      }
+    },
+    "by_group": {
+      "A_clear": {
+        "rows": 8,
+        "to_security_queue": 8
+      },
+      "B_no_keyword": {
+        "rows": 20,
+        "to_security_queue": 10
+      },
+      "C_phish": {
+        "rows": 9,
+        "to_security_queue": 6
+      },
+      "D_question": {
+        "rows": 4,
+        "to_security_queue": 3
+      },
+      "E_billing": {
+        "rows": 12,
+        "to_security_queue": 0
+      },
+      "E_technical": {
+        "rows": 12,
+        "to_security_queue": 0
+      },
+      "E_account": {
+        "rows": 11,
+        "to_security_queue": 0
+      },
+      "E_other": {
+        "rows": 10,
+        "to_security_queue": 0
+      }
+    }
+  }
+}

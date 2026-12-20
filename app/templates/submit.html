@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Submit a ticket{% endblock %}
+{% block content %}
+<h1>How can we help?</h1>
+<p class="lead">Write in Hindi, Bangla or English, in native script or typed with English letters. We detect the language and send your ticket to the right team.</p>
+
+<section class="examples" aria-label="Example tickets">
+  <h2>Try an example</h2>
+  <div class="chips">
+    {% for ex in examples %}
+      <button type="button" class="chip" data-example
+              data-subject="{{ ex.subject }}" data-message="{{ ex.message }}">{{ ex.label }}</button>
+    {% endfor %}
+  </div>
+</section>
+
+<form method="post" action="/submit" id="ticket-form" class="card form" novalidate>
+  {% macro field(name, label, kind='text', rows=0) %}
+    <div class="row">
+      <label for="{{ name }}">{{ label }}</label>
+      {% if rows %}
+        <textarea id="{{ name }}" name="{{ name }}" rows="{{ rows }}" maxlength="5000" required
+                  {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %}>{{ values.get(name, '') }}</textarea>
+      {% else %}
+        <input id="{{ name }}" name="{{ name }}" type="{{ kind }}" value="{{ values.get(name, '') }}" required
+               {% if errors.get(name) %}aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %}>
+      {% endif %}
+      {% if errors.get(name) %}<p class="err" id="{{ name }}-err">{{ errors[name] }}</p>{% endif %}
+    </div>
+  {% endmacro %}
+  {% if errors %}<p class="err banner" role="alert">Please fix the highlighted fields.</p>{% endif %}
+  <div class="two">
+    {{ field('customer_name', 'Your name') }}
+    {{ field('customer_email', 'Email', 'email') }}
+  </div>
+  {{ field('subject', 'Subject') }}
+  {{ field('message', 'Describe the problem', rows=7) }}
+  <button class="btn" type="submit">Submit ticket</button>
+</form>
+
+<script>
+  const form = document.getElementById('ticket-form');
+  document.querySelectorAll('[data-example]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      form.subject.value = b.dataset.subject;
+      form.message.value = b.dataset.message;
+      if (!form.customer_name.value) form.customer_name.value = 'Demo Customer';
+      if (!form.customer_email.value) form.customer_email.value = 'demo@example.com';
+      form.message.focus();
+    });
+  });
+</script>
+{% endblock %}

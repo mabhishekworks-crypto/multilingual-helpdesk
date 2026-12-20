@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}{{ queue.display_name }} queue{% endblock %}
+{% block content %}
+<h1>{{ queue.display_name }} queue</h1>
+{% if tickets %}
+<div class="tablewrap">
+<table>
+  <thead><tr>
+    <th>Ticket</th><th>Subject</th><th>Customer</th><th>Language</th><th>Category</th>
+    <th>Urgency</th><th>Confidence</th><th>Status</th><th>Created</th>
+  </tr></thead>
+  <tbody>
+  {% for t in tickets %}
+    <tr>
+      <td class="mono"><a href="/tickets/{{ t.ticket_number }}">{{ t.ticket_number }}</a></td>
+      <td class="subj" lang="und">{{ t.subject }}</td>
+      <td>{{ t.customer_name }}<br><span class="muted">{{ t.customer_email }}</span></td>
+      <td>{{ t.language }}</td>
+      <td>{{ t.category }}</td>
+      <td><span class="badge u-{{ t.urgency }}">{{ t.urgency }}</span></td>
+      <td>{{ t.classification_confidence | pct }}</td>
+      <td>{{ t.status }}</td>
+      <td class="muted nowrap">{{ t.created_at | dt }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card empty">
+  <p><strong>No tickets in this queue yet.</strong></p>
+  <p class="muted">New tickets appear here as soon as they are submitted and routed.</p>
+  <a class="btn" href="/">Submit a ticket</a>
+</div>
+{% endif %}
+{% endblock %}

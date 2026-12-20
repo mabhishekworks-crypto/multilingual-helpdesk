@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Ticket received{% endblock %}
+{% block content %}
+<h1>We have your ticket</h1>
+<p class="lead">Keep this number if you contact us again.</p>
+<div class="card ticket-no" aria-live="polite">{{ ticket.ticket_number }}</div>
+
+<div class="card">
+  <h2>How the system read your message</h2>
+  <p class="hint">Shown here so the demo is transparent. A production helpdesk would normally keep this internal.</p>
+  <dl class="facts">
+    <dt>Subject</dt><dd>{{ ticket.subject }}</dd>
+    <dt>Language</dt><dd>{{ ticket.language }} <span class="muted">({{ ticket.script }} script, {{ ticket.language_confidence | pct }} sure)</span></dd>
+    <dt>Category</dt><dd>{{ ticket.category }}</dd>
+    <dt>Urgency</dt><dd><span class="badge u-{{ ticket.urgency }}">{{ ticket.urgency }}</span></dd>
+    <dt>Confidence</dt><dd>{{ ticket.classification_confidence | pct }}</dd>
+    <dt>Sent to</dt><dd>{% if user %}<a href="/queues/{{ ticket.queue.slug }}">{{ ticket.queue.display_name }} queue</a>{% else %}{{ ticket.queue.display_name }} queue{% endif %}</dd>
+    <dt>Why</dt><dd class="muted">{{ ticket.explanation }}</dd>
+  </dl>
+</div>
+<p><a class="btn ghost" href="/">Submit another ticket</a></p>
+{% endblock %}

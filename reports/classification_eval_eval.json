@@ -1,0 +1,56 @@
+{
+  "rows": 270,
+  "by_language": {
+    "english": {
+      "rows": 45,
+      "category": 28,
+      "urgency": 22,
+      "queue": 22
+    },
+    "hindi": {
+      "rows": 50,
+      "category": 25,
+      "urgency": 25,
+      "queue": 20
+    },
+    "bangla": {
+      "rows": 49,
+      "category": 28,
+      "urgency": 25,
+      "queue": 21
+    },
+    "hinglish": {
+      "rows": 53,
+      "category": 26,
+      "urgency": 28,
+      "queue": 22
+    },
+    "banglish": {
+      "rows": 50,
+      "category": 27,
+      "urgency": 24,
+      "queue": 21
+    },
+    "mixed": {
+      "rows": 20,
+      "category": 9,
+      "urgency": 10,
+      "queue": 8
+    },
+    "unknown": {
+      "rows": 3,
+      "category": 3,
+      "urgency": 3,
+      "queue": 3
+    }
+  },
+  "total": {
+    "category": 146,
+    "urgency": 137,
+    "queue": 117
+  },
+  "critical_security": {
+    "rows": 24,
+    "missed": 8
+  }
+}

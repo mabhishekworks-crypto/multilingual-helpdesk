@@ -1,0 +1,12 @@
+/* Step 13: dashboard cards and report tables. */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: .8rem; margin: 1rem 0 1.5rem; }
+.stat { display: flex; flex-direction: column; gap: .15rem; }
+.stat-n { font-size: 2rem; font-weight: 700; line-height: 1.1; }
+.stat.s-urgent .stat-n { color: #cf222e; }
+.grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.bars { width: 100%; border-collapse: collapse; }
+.bars th { text-align: left; font-weight: 500; padding: .3rem .5rem .3rem 0; white-space: nowrap; }
+.bars td { padding: .3rem .4rem; }
+.bars .num { text-align: right; font-variant-numeric: tabular-nums; }
+.bars .barcell { width: 45%; }
+.bar { display: block; height: .6rem; border-radius: 3px; background: #2bb3a0; min-width: 2px; }

@@ -1,0 +1,113 @@
+{
+  "generator_version": "1.0",
+  "seed": 20260101,
+  "total_records": 769,
+  "concepts": {
+    "dev": 38,
+    "eval": 20
+  },
+  "sha256": {
+    "tickets_dev.jsonl": "c5befcb7b00df92d4c47f4ce0bc3902b61e7956cb316402e20ece625b6282556",
+    "tickets_eval.jsonl": "e76598b57d28e36647437ee7a3a416f63ff9ed69403cc91d7d9e6aae53698ffc"
+  },
+  "counts": {
+    "dev": {
+      "total": 499,
+      "language": {
+        "bangla": 90,
+        "banglish": 88,
+        "english": 98,
+        "hindi": 89,
+        "hinglish": 92,
+        "mixed": 38,
+        "unknown": 4
+      },
+      "script": {
+        "bengali": 90,
+        "devanagari": 89,
+        "latin": 288,
+        "mixed": 31,
+        "unknown": 1
+      },
+      "category": {
+        "account": 100,
+        "billing": 88,
+        "other": 102,
+        "security": 108,
+        "technical": 101
+      },
+      "urgency": {
+        "high": 75,
+        "low": 201,
+        "medium": 150,
+        "urgent": 73
+      },
+      "expected_queue": {
+        "account": 100,
+        "billing": 88,
+        "other": 76,
+        "security": 108,
+        "technical": 101,
+        "triage": 26
+      },
+      "style": {
+        "ambiguous": 26,
+        "informal": 83,
+        "long": 95,
+        "minimal": 79,
+        "mixed": 38,
+        "short": 91,
+        "standard": 87
+      }
+    },
+    "eval": {
+      "total": 270,
+      "language": {
+        "bangla": 49,
+        "banglish": 50,
+        "english": 45,
+        "hindi": 50,
+        "hinglish": 53,
+        "mixed": 20,
+        "unknown": 3
+      },
+      "script": {
+        "bengali": 49,
+        "devanagari": 50,
+        "latin": 153,
+        "mixed": 17,
+        "unknown": 1
+      },
+      "category": {
+        "account": 51,
+        "billing": 37,
+        "other": 68,
+        "security": 65,
+        "technical": 49
+      },
+      "urgency": {
+        "high": 79,
+        "low": 96,
+        "medium": 71,
+        "urgent": 24
+      },
+      "expected_queue": {
+        "account": 51,
+        "billing": 37,
+        "other": 50,
+        "security": 65,
+        "technical": 49,
+        "triage": 18
+      },
+      "style": {
+        "ambiguous": 18,
+        "informal": 49,
+        "long": 43,
+        "minimal": 39,
+        "mixed": 20,
+        "short": 52,
+        "standard": 49
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Staff sign in{% endblock %}
+{% block content %}
+<h1>Staff sign in</h1>
+<p class="lead">For support agents and admins. Customers do not need an account to submit a ticket.</p>
+<form method="post" action="/login" class="card form narrow" novalidate>
+  {% if error %}<p class="err banner" role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <div class="row">
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="{{ email }}" autocomplete="username" autofocus required>
+  </div>
+  <div class="row">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required>
+  </div>
+  <button class="btn" type="submit">Sign in</button>
+</form>
+{% endblock %}

@@ -1,0 +1,99 @@
+{
+  "n": 499,
+  "overall_language_accuracy": 1.0,
+  "overall_script_accuracy": 1.0,
+  "core_language_accuracy": 1.0,
+  "core_n": 457,
+  "by_language": {
+    "english": {
+      "n": 98,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "hindi": {
+      "n": 89,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "bangla": {
+      "n": 90,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "hinglish": {
+      "n": 92,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "banglish": {
+      "n": 88,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "mixed": {
+      "n": 38,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "unknown": {
+      "n": 4,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    }
+  },
+  "by_style": {
+    "ambiguous": {
+      "n": 26,
+      "language_accuracy": 1.0
+    },
+    "informal": {
+      "n": 83,
+      "language_accuracy": 1.0
+    },
+    "long": {
+      "n": 95,
+      "language_accuracy": 1.0
+    },
+    "minimal": {
+      "n": 79,
+      "language_accuracy": 1.0
+    },
+    "mixed": {
+      "n": 38,
+      "language_accuracy": 1.0
+    },
+    "short": {
+      "n": 91,
+      "language_accuracy": 1.0
+    },
+    "standard": {
+      "n": 87,
+      "language_accuracy": 1.0
+    }
+  },
+  "confusion": {
+    "hinglish": {
+      "hinglish": 92
+    },
+    "bangla": {
+      "bangla": 90
+    },
+    "banglish": {
+      "banglish": 88
+    },
+    "hindi": {
+      "hindi": 89
+    },
+    "mixed": {
+      "mixed": 38
+    },
+    "english": {
+      "english": 98
+    },
+    "unknown": {
+      "unknown": 4
+    }
+  },
+  "target": 0.95,
+  "message_only": false
+}

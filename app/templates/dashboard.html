@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<p class="lead">Where the helpdesk stands right now.</p>
+{% include "_stat_cards.html" %}
+
+<h2>Urgent tickets still open</h2>
+{% if urgent %}
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Ticket</th><th>Subject</th><th>Language</th><th>Category</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for t in urgent %}
+    <tr>
+      <td class="mono"><a href="/tickets/{{ t.ticket_number }}">{{ t.ticket_number }}</a></td>
+      <td class="subj" lang="und">{{ t.subject }}</td>
+      <td>{{ t.language }}</td><td>{{ t.category }}</td>
+      <td>{{ t.status | replace('_', ' ') }}</td>
+      <td class="muted nowrap">{{ t.created_at | dt }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% else %}
+<div class="card empty"><p><strong>No urgent tickets are waiting.</strong></p>
+<p class="muted">Hacked-account and ransomware reports appear here as soon as they arrive.</p></div>
+{% endif %}
+{% endblock %}

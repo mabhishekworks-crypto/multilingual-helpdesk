@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Routing rules{% endblock %}
+
+{% macro options(values, selected, blank=None) %}
+  {% if blank is not none %}<option value="" {{ 'selected' if not selected }}>{{ blank }}</option>{% endif %}
+  {% for v in values %}<option value="{{ v }}" {{ 'selected' if v == selected }}>{{ v }}</option>{% endfor %}
+{% endmacro %}
+
+{% macro fields(r, idp) %}
+  <div class="rulegrid">
+    <div><label for="{{ idp }}-name">Name</label>
+      <input id="{{ idp }}-name" name="name" type="text" maxlength="120" required value="{{ r.name if r else '' }}"></div>
+    <div><label for="{{ idp }}-prio">Priority (lowest first)</label>
+      <input id="{{ idp }}-prio" name="priority" type="number" min="0" max="10000" required value="{{ r.priority if r else 100 }}"></div>
+    <div><label for="{{ idp }}-cat">If category is</label>
+      <select id="{{ idp }}-cat" name="category">{{ options(categories, r.match_category if r else None, 'any') }}</select></div>
+    <div><label for="{{ idp }}-urg">If urgency is</label>
+      <select id="{{ idp }}-urg" name="urgency">{{ options(urgencies, r.match_urgency if r else None, 'any') }}</select></div>
+    <div><label for="{{ idp }}-lang">If language is</label>
+      <select id="{{ idp }}-lang" name="language">{{ options(languages, r.match_language if r else None, 'any') }}</select></div>
+    <div><label for="{{ idp }}-kw">If text contains (comma = any of)</label>
+      <input id="{{ idp }}-kw" name="keyword" type="text" maxlength="120" value="{{ r.match_keyword or '' if r else '' }}" placeholder="e.g. enterprise, vip"></div>
+    <div><label for="{{ idp }}-q">Send to queue</label>
+      <select id="{{ idp }}-q" name="queue">
+        {% for q in queues %}<option value="{{ q.slug }}" {{ 'selected' if r and r.target_queue_id == q.id }}>{{ q.display_name }}</option>{% endfor %}
+      </select></div>
+    <div class="checkrow"><input id="{{ idp }}-en" name="enabled" type="checkbox" {{ 'checked' if (r is none) or r.enabled }}>
+      <label for="{{ idp }}-en">Enabled</label></div>
+  </div>
+{% endmacro %}
+
+{% block content %}
+<h1>Routing rules</h1>
+<p class="lead">Rules are checked from the lowest priority number up. The first enabled rule whose conditions all match decides the queue.
+Changes apply to the very next ticket.</p>
+{% if flash %}<p class="flash {{ flash.kind }}" role="status">{{ flash.text }}</p>{% endif %}
+
+<div class="card">
+  <h2>How a ticket is routed</h2>
+  <ol>
+    <li><strong>Critical security</strong> (hacked account, ransomware ...) always ends in the Security queue. If a rule below would send one
+      elsewhere, a safety override corrects it and says so in the ticket's reason. You cannot route these away.</li>
+    <li><strong>Low confidence</strong>: below {{ '%.2f' % threshold }} (the triage threshold) goes to Triage.</li>
+    <li><strong>These rules</strong>, lowest priority number first.</li>
+    <li>If no rule matches, the ticket goes to Triage so it is never lost.</li>
+  </ol>
+</div>
+
+<div class="card">
+  <h2>Try it: where would a ticket go?</h2>
+  <p class="muted">Runs the real language detection, classification and the rules below. Nothing is saved and no ticket is created.</p>
+  <form method="post" action="/admin/rules/preview" class="previewform">
+    <div class="row"><label for="pv-s">Subject</label><input id="pv-s" name="subject" type="text" maxlength="200" value="{{ preview.subject if preview else '' }}"></div>
+    <div class="row"><label for="pv-m">Message</label><textarea id="pv-m" name="message" rows="3" maxlength="5000">{{ preview.message if preview else '' }}</textarea></div>
+    <button class="btn" type="submit">Test routing</button>
+  </form>
+  {% if preview %}
+    {% set a = preview.analysis %}
+    <dl class="facts" aria-live="polite">
+      <dt>Language</dt><dd>{{ a.language.language }} <span class="muted">({{ a.language.script }})</span></dd>
+      <dt>Category</dt><dd>{{ a.classification.category }}</dd>
+      <dt>Urgency</dt><dd>{{ a.classification.urgency }}</dd>
+      <dt>Confidence</dt><dd>{{ a.classification.confidence | pct }}</dd>
+      <dt>Goes to</dt><dd><strong>{{ a.routing.queue_slug }}</strong></dd>
+      <dt>Why</dt><dd class="muted">{{ a.routing.reason }}</dd>
+    </dl>
+  {% endif %}
+</div>
+
+<h2>Current rules</h2>
+{% for r in rules %}
+<section class="card rule {{ '' if r.enabled else 'off' }}" aria-label="Rule {{ r.name }}">
+  <div class="rule-head">
+    <h3>{{ r.priority }} &middot; {{ r.name }}</h3>
+    <span><span class="pill {{ 'on' if r.enabled else 'off' }}">{{ 'enabled' if r.enabled else 'disabled' }}</span>
+      &rarr; <strong>{{ r.target_queue.display_name }}</strong></span>
+  </div>
+  <form method="post" action="/admin/rules/{{ r.id }}">
+    {{ fields(r, 'r' ~ r.id) }}
+    <div class="rule-actions"><button class="btn" type="submit">Save rule</button></div>
+  </form>
+  <div class="rule-actions">
+    <form method="post" action="/admin/rules/{{ r.id }}/toggle">
+      <button class="btn ghost" type="submit">{{ 'Disable' if r.enabled else 'Enable' }} this rule</button>
+    </form>
+  </div>
+</section>
+{% else %}
+<div class="card empty"><p><strong>No rules.</strong></p><p class="muted">Every ticket not caught by the safety rules will go to Triage. Add a rule below.</p></div>
+{% endfor %}
+
+<h2>Add a rule</h2>
+<section class="card rule">
+  <form method="post" action="/admin/rules/new">
+    {{ fields(none, 'new') }}
+    <div class="rule-actions"><button class="btn" type="submit">Add rule</button></div>
+  </form>
+  <p class="muted">A rule with every condition set to "any" matches all tickets. Give it a high priority number so it acts as a catch-all.</p>
+</section>
+{% endblock %}

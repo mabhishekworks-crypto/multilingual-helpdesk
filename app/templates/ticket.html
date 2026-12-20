@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+{% block title %}{{ ticket.ticket_number }}{% endblock %}
+{% block content %}
+<p class="crumb"><a href="/queues/{{ ticket.queue.slug }}">&larr; {{ ticket.queue.display_name }} queue</a></p>
+<h1 lang="und">{{ ticket.subject }}</h1>
+<p class="lead mono">{{ ticket.ticket_number }}
+  <span class="badge u-{{ ticket.urgency }}">{{ ticket.urgency }}</span>
+  <span class="muted">&middot; {{ ticket.status | replace('_', ' ') }}</span></p>
+
+{% if flash %}<p class="flash {{ flash.kind }}" role="status">{{ flash.text }}</p>{% endif %}
+
+<div class="detail">
+  <section aria-label="Conversation">
+    <h2>Conversation</h2>
+    {% for m in ticket.messages %}
+      <article class="msg k-{{ m.kind }}">
+        <header>
+          <strong>{{ kind_labels.get(m.kind, m.kind) }}</strong>{% if m.ai_drafted %} <span class="muted">(started from a suggested draft)</span>{% endif %}
+          <span class="muted">
+            {% if m.kind == 'customer' %}{{ ticket.customer_name }}{% elif m.author %}{{ m.author.full_name }}{% endif %}
+            &middot; {{ m.created_at | dt }}</span>
+        </header>
+        <p class="body" lang="und">{{ m.body }}</p>
+      </article>
+    {% endfor %}
+    <div class="card actform reply-card" id="reply">
+      <h2>Reply to customer</h2>
+      <form method="post" action="/tickets/{{ ticket.ticket_number }}/draft">
+        <button class="btn ghost" type="submit">Suggest a reply in {{ ticket.language }}</button>
+      </form>
+      {% if draft %}
+        <p class="muted"><strong>Source:</strong> {{ draft.source }}. Review and edit before sending.</p>
+        {% if draft.note %}<p class="flash bad" role="status">{{ draft.note }}</p>{% endif %}
+      {% endif %}
+      <form method="post" action="/tickets/{{ ticket.ticket_number }}/reply">
+        <label for="reply-body">Your reply</label>
+        <textarea id="reply-body" name="body" rows="10" maxlength="5000" required lang="und"
+                  placeholder="Write a reply, or press Suggest a reply and edit the draft.">{{ draft.text if draft else '' }}</textarea>
+        <input type="hidden" name="draft_source" value="{{ draft.source if draft else '' }}">
+        <button class="btn" type="submit">Send reply</button>
+        <p class="muted">Nothing is sent until you press this button. "Sent" means saved in the conversation: this demo has no email server.</p>
+      </form>
+    </div>
+    <form method="post" action="/tickets/{{ ticket.ticket_number }}/note" class="card actform notes-card">
+      <label for="note-body">Add an internal note</label>
+      <textarea id="note-body" name="body" rows="3" maxlength="5000" required
+                placeholder="Only staff can see notes. The customer never does."></textarea>
+      <button class="btn" type="submit">Save note</button>
+    </form>
+  </section>
+
+  <aside aria-label="Ticket details">
+    <div class="card actions-card">
+      <h2>Actions</h2>
+      <details open>
+        <summary>Status: {{ ticket.status | replace('_', ' ') }}</summary>
+        <form method="post" action="/tickets/{{ ticket.ticket_number }}/status" class="actform">
+          <label for="st">Change status to</label>
+          <select id="st" name="status">
+            {% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == ticket.status }}>{{ s | replace('_', ' ') }}</option>{% endfor %}
+          </select>
+          <label for="st-r">Reason (optional)</label>
+          <input id="st-r" name="reason" type="text" maxlength="500">
+          <button class="btn" type="submit">Update status</button>
+        </form>
+      </details>
+      <details>
+        <summary>Reroute: {{ ticket.queue.display_name }}</summary>
+        <form method="post" action="/tickets/{{ ticket.ticket_number }}/reroute" class="actform">
+          <label for="rq">Move to queue</label>
+          <select id="rq" name="queue">
+            {% for q in all_queues %}<option value="{{ q.slug }}" {{ 'selected' if q.id == ticket.queue_id }}>{{ q.display_name }}</option>{% endfor %}
+          </select>
+          <label for="rq-r">Reason (required)</label>
+          <input id="rq-r" name="reason" type="text" maxlength="500" required>
+          <button class="btn" type="submit">Reroute ticket</button>
+        </form>
+      </details>
+      <details>
+        <summary>Correct category or urgency</summary>
+        <form method="post" action="/tickets/{{ ticket.ticket_number }}/category" class="actform">
+          <label for="ct">Category</label>
+          <select id="ct" name="category">
+            {% for c in categories %}<option value="{{ c }}" {{ 'selected' if c == ticket.category }}>{{ c }}</option>{% endfor %}
+          </select>
+          <label for="ct-r">Reason (optional)</label>
+          <input id="ct-r" name="reason" type="text" maxlength="500">
+          <button class="btn" type="submit">Correct category</button>
+        </form>
+        <form method="post" action="/tickets/{{ ticket.ticket_number }}/urgency" class="actform">
+          <label for="ug">Urgency</label>
+          <select id="ug" name="urgency">
+            {% for u in urgencies %}<option value="{{ u }}" {{ 'selected' if u == ticket.urgency }}>{{ u }}</option>{% endfor %}
+          </select>
+          <label for="ug-r">Reason (optional)</label>
+          <input id="ug-r" name="reason" type="text" maxlength="500">
+          <button class="btn" type="submit">Correct urgency</button>
+        </form>
+        <p class="muted">Changing urgency also changes the SLA target. Changing category does not move the ticket; use Reroute for that.</p>
+      </details>
+      <details>
+        <summary>Assigned: {{ ticket.assigned_to.full_name if ticket.assigned_to else 'Unassigned' }}</summary>
+        <form method="post" action="/tickets/{{ ticket.ticket_number }}/assign" class="actform">
+          <label for="as">Assign to</label>
+          <select id="as" name="assignee">
+            <option value="">Unassigned</option>
+            {% for u in staff %}<option value="{{ u.id }}" {{ 'selected' if u.id == ticket.assigned_to_id }}>{{ u.full_name }}</option>{% endfor %}
+          </select>
+          <button class="btn" type="submit">Save assignment</button>
+        </form>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Service level</h2>
+      <p class="sla s-{{ sla.state }}"><strong>{{ sla.label }}</strong></p>
+      <dl class="facts compact">
+        <dt>Target</dt><dd>{{ '%g' % sla.target_hours }} h for {{ ticket.urgency }}</dd>
+        <dt>Due</dt><dd>{{ sla.due_at | dt }}</dd>
+        <dt>{{ 'Time to resolve' if sla.stopped else 'Open for' }}</dt>
+        <dd>{{ sla_age }}</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>Customer</h2>
+      <dl class="facts compact">
+        <dt>Name</dt><dd>{{ ticket.customer_name }}</dd>
+        <dt>Email</dt><dd>{{ ticket.customer_email }}</dd>
+        <dt>Channel</dt><dd>{{ ticket.source }}</dd>
+        <dt>Created</dt><dd>{{ ticket.created_at | dt }}</dd>
+      </dl>
+    </div>
+    <div class="card">
+      <h2>How it was classified</h2>
+      <dl class="facts compact">
+        <dt>Language</dt><dd>{{ ticket.language }} <span class="muted">({{ ticket.script }}, {{ ticket.language_confidence | pct }})</span></dd>
+        <dt>Category</dt><dd>{{ ticket.category }}</dd>
+        <dt>Urgency</dt><dd>{{ ticket.urgency }}</dd>
+        <dt>Confidence</dt><dd>{{ ticket.classification_confidence | pct }}</dd>
+        <dt>Queue</dt><dd>{{ ticket.queue.display_name }}</dd>
+        <dt>Assigned to</dt><dd>{{ ticket.assigned_to.full_name if ticket.assigned_to else 'Unassigned' }}</dd>
+      </dl>
+      <p class="why muted">{{ ticket.explanation }}</p>
+    </div>
+  </aside>
+</div>
+
+<h2>History</h2>
+<div class="tablewrap">
+<table class="hist">
+  <thead><tr><th>When</th><th>Event</th><th>Change</th><th>By</th><th>Reason</th></tr></thead>
+  <tbody>
+  {% for e in ticket.events %}
+    <tr>
+      <td class="muted nowrap">{{ e.created_at | dt }}</td>
+      <td>{{ e.event_type | replace('_', ' ') }}</td>
+      <td>{% if e.field %}{{ e.field }}: {{ e.old_value or '&mdash;'|safe }} &rarr; {{ e.new_value or '&mdash;'|safe }}{% endif %}</td>
+      <td>{{ e.actor.full_name if e.actor else 'System' }}</td>
+      <td class="muted">{{ e.reason or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}
+

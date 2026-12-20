@@ -1,0 +1,17 @@
+/* Step 14: routing-rule admin. */
+.rule { margin-bottom: 1rem; }
+.rule.off { opacity: .65; }
+.rule-head { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; margin-bottom: .6rem; }
+.rule-head h3 { margin: 0; }
+.pill { display: inline-block; padding: .1rem .55rem; border-radius: 999px; font-size: .78rem; border: 1px solid rgba(128,128,128,.5); }
+.pill.on { border-color: #1a7f37; color: #1a7f37; }
+.pill.off { border-color: #9a6700; color: #9a6700; }
+.rulegrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: .6rem .8rem; }
+.rulegrid label { display: block; font-size: .8rem; font-weight: 600; margin-bottom: .2rem; }
+.rulegrid input[type=text], .rulegrid input[type=number], .rulegrid select, .previewform input, .previewform textarea {
+  width: 100%; box-sizing: border-box; font: inherit; padding: .4rem .5rem; border-radius: 6px;
+  border: 1px solid rgba(128,128,128,.5); background: transparent; color: inherit; }
+.rule-actions { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; margin-top: .8rem; }
+.rule-actions form { margin: 0; }
+.checkrow { display: flex; gap: .4rem; align-items: center; }
+.previewform .row { margin-bottom: .6rem; }

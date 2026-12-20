@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+
+{% macro breakdown(title, rows) %}
+<div class="card">
+  <h3>{{ title }}</h3>
+  <table class="bars">
+    <tbody>
+    {% for r in rows %}
+      <tr>
+        <th scope="row">{{ r.label }}</th>
+        <td class="num">{{ r.count }}</td>
+        <td class="barcell">{% if r.count %}<span class="bar" style="width: {{ '%.1f' % r.pct }}%"></span>{% endif %}</td>
+        <td class="num muted">{{ '%.0f' % r.pct }}%</td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endmacro %}
+
+{% macro acc(v) %}{% if v is none %}&mdash;{% else %}{{ '%.1f' % v }}%{% endif %}{% endmacro %}
+
+{% block content %}
+<h1>Reports</h1>
+<p class="lead">Live numbers from the ticket database. Nothing on this page is estimated.</p>
+{% include "_stat_cards.html" %}
+
+<h2>Ticket volume</h2>
+{% if stats.total == 0 %}
+<div class="card empty"><p><strong>No tickets yet.</strong></p>
+<p class="muted">Volumes appear here once tickets are submitted.</p><a class="btn" href="/">Submit a ticket</a></div>
+{% else %}
+<div class="grid2">
+  {{ breakdown('By language', volumes.language) }}
+  {{ breakdown('By category', volumes.category) }}
+  {{ breakdown('By urgency', volumes.urgency) }}
+  {{ breakdown('By queue', volumes.queue) }}
+</div>
+{% endif %}
+
+<h2>Accuracy by language</h2>
+{% for block in lang_table %}
+<div class="card">
+  <h3>{{ block.status }}</h3>
+  {% if not block.available %}
+  <p class="muted">Not measured yet. Run the evaluation scripts to produce this table.</p>
+  {% else %}
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Language</th><th>Rows</th><th>Language detection</th><th>Category</th><th>Urgency</th></tr></thead>
+    <tbody>
+    {% for r in block.rows %}
+      <tr><th scope="row">{{ r.language }}</th><td>{{ r.rows }}</td>
+          <td>{{ acc(r.detect_pct) }}</td><td>{{ acc(r.category_pct) }}</td><td>{{ acc(r.urgency_pct) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  {% endif %}
+</div>
+{% endfor %}
+<p class="muted">Figures are read from the saved evaluation files in reports/. The held-out row is the honest measurement. The dev figures were tuned on that split and must not be quoted as performance.</p>
+
+<h2>Response and resolution time</h2>
+<div class="card">
+  <dl class="facts">
+    <dt>Average first response</dt>
+    <dd>{{ times.avg_first_response or '—' }} <span class="muted">(over {{ times.replied }} replied ticket{{ '' if times.replied == 1 else 's' }})</span></dd>
+    <dt>Waiting for a first reply</dt><dd>{{ times.awaiting_reply }}</dd>
+    <dt>Average time to resolve</dt>
+    <dd>{{ times.avg_resolution or '—' }} <span class="muted">(over {{ times.resolved_count }} resolved ticket{{ '' if times.resolved_count == 1 else 's' }})</span></dd>
+    <dt>Resolved or closed</dt><dd>{{ stats.resolved }}</dd>
+  </dl>
+  <p class="muted">A dash means no ticket qualifies yet. Internal notes do not count as a response.</p>
+</div>
+
+<h2>Routing corrections and accuracy</h2>
+<div class="card">
+  <dl class="facts">
+    <dt>Corrections recorded</dt><dd>{{ corr.total_corrections }}</dd>
+    <dt>Tickets corrected</dt><dd>{{ corr.tickets_corrected }} of {{ corr.total_tickets }}</dd>
+    <dt>Tickets an agent has worked on</dt><dd>{{ corr.tickets_touched }}</dd>
+  </dl>
+  <div class="tablewrap">
+  <table>
+    <thead><tr><th>Prediction</th><th>Tickets corrected</th><th>Accuracy, all tickets</th><th>Accuracy, tickets agents touched</th></tr></thead>
+    <tbody>
+    {% for name, f in corr.fields.items() %}
+      <tr><th scope="row">{{ name }}</th><td>{{ f.tickets }}</td><td>{{ acc(f.accuracy_all) }}</td><td>{{ acc(f.accuracy_touched) }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+  <p class="muted">Accuracy = tickets an agent did <em>not</em> correct, as a share of the tickets counted.
+  "All tickets" is optimistic because a ticket nobody opened counts as correct. "Touched" only counts tickets
+  where an agent did something, so it is the fairer figure. Both depend on how many tickets agents actually review.</p>
+</div>
+
+<h3>Most common corrections</h3>
+{% if corr.pairs %}
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Field</th><th>System said</th><th>Agent changed it to</th><th>Times</th></tr></thead>
+  <tbody>{% for p in corr.pairs %}
+    <tr><td>{{ p.field }}</td><td>{{ p.predicted }}</td><td>{{ p.corrected }}</td><td>{{ p.count }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+<h3>Latest corrections</h3>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Ticket</th><th>Field</th><th>Change</th><th>Agent</th><th>When</th></tr></thead>
+  <tbody>{% for c in corr.recent %}
+    <tr><td class="mono"><a href="/tickets/{{ c.number }}">{{ c.number }}</a></td><td>{{ c.field }}</td>
+        <td>{{ c.predicted }} &rarr; {{ c.corrected }}</td><td>{{ c.agent }}</td><td class="muted nowrap">{{ c.at | dt }}</td></tr>
+  {% endfor %}</tbody>
+</table>
+</div>
+{% else %}
+<div class="card empty"><p><strong>No corrections yet.</strong></p>
+<p class="muted">When an agent reroutes a ticket or fixes its category or urgency, it shows up here.</p></div>
+{% endif %}
+{% endblock %}

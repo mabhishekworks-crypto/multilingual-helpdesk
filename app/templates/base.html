@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Helpdesk{% endblock %} · Multilingual Helpdesk</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/actions.css">
+  <link rel="stylesheet" href="/static/reports.css">
+  <link rel="stylesheet" href="/static/admin.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+  <nav class="side" aria-label="Main">
+    <div class="brand">Multilingual<br>Helpdesk</div>
+    <a class="nav {{ 'on' if active == 'submit' }}" href="/">Submit a ticket</a>
+    {% if user %}
+      <a class="nav {{ 'on' if active == 'dashboard' }}" href="/dashboard">Dashboard</a>
+      <a class="nav {{ 'on' if active == 'queues' }}" href="/queues">All queues</a>
+      <div class="nav-h">Queues</div>
+      {% for q in nav_queues %}
+        <a class="nav sub {{ 'on' if active == q.slug }}" href="/queues/{{ q.slug }}">
+          <span>{{ q.name }}</span><span class="count">{{ q.open }}</span>
+        </a>
+      {% endfor %}
+      {% if user.role == 'admin' %}
+        <div class="nav-h">Admin</div>
+        <a class="nav sub {{ 'on' if active == 'reports' }}" href="/reports">Reports</a>
+        <a class="nav sub {{ 'on' if active == 'rules' }}" href="/admin/rules">Routing rules</a>
+        <a class="nav sub {{ 'on' if active == 'users' }}" href="/admin/users">Staff accounts</a>
+      {% endif %}
+      <div class="who">
+        <strong>{{ user.full_name }}</strong>
+        <span class="muted">{{ user.role }}</span>
+        <form method="post" action="/logout"><button class="linkbtn" type="submit">Sign out</button></form>
+      </div>
+    {% else %}
+      <a class="nav {{ 'on' if active == 'login' }}" href="/login">Staff sign in</a>
+    {% endif %}
+  </nav>
+  <main id="main">{% block content %}{% endblock %}</main>
+</div>
+</body>
+</html>
+

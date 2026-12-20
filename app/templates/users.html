@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Staff accounts{% endblock %}
+{% block content %}
+<h1>Staff accounts</h1>
+<p class="lead">Admins can see every account. Add accounts with <span class="mono">python -m scripts.create_user</span>.</p>
+<div class="tablewrap">
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Active</th><th>Created</th></tr></thead>
+  <tbody>
+  {% for u in users %}
+    <tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td>
+        <td>{{ 'yes' if u.is_active else 'no' }}</td><td class="muted nowrap">{{ u.created_at | dt }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,101 @@
+{
+  "n": 270,
+  "overall_language_accuracy": 0.9925925925925926,
+  "overall_script_accuracy": 1.0,
+  "core_language_accuracy": 0.9959514170040485,
+  "core_n": 247,
+  "by_language": {
+    "english": {
+      "n": 45,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "hindi": {
+      "n": 50,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "bangla": {
+      "n": 49,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "hinglish": {
+      "n": 53,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "banglish": {
+      "n": 50,
+      "language_accuracy": 0.98,
+      "script_accuracy": 1.0
+    },
+    "mixed": {
+      "n": 20,
+      "language_accuracy": 1.0,
+      "script_accuracy": 1.0
+    },
+    "unknown": {
+      "n": 3,
+      "language_accuracy": 0.6666666666666666,
+      "script_accuracy": 1.0
+    }
+  },
+  "by_style": {
+    "ambiguous": {
+      "n": 18,
+      "language_accuracy": 0.8888888888888888
+    },
+    "informal": {
+      "n": 49,
+      "language_accuracy": 1.0
+    },
+    "long": {
+      "n": 43,
+      "language_accuracy": 1.0
+    },
+    "minimal": {
+      "n": 39,
+      "language_accuracy": 1.0
+    },
+    "mixed": {
+      "n": 20,
+      "language_accuracy": 1.0
+    },
+    "short": {
+      "n": 52,
+      "language_accuracy": 1.0
+    },
+    "standard": {
+      "n": 49,
+      "language_accuracy": 1.0
+    }
+  },
+  "confusion": {
+    "english": {
+      "english": 45
+    },
+    "mixed": {
+      "mixed": 20
+    },
+    "bangla": {
+      "bangla": 49
+    },
+    "hindi": {
+      "hindi": 50
+    },
+    "hinglish": {
+      "hinglish": 53
+    },
+    "banglish": {
+      "banglish": 49,
+      "mixed": 1
+    },
+    "unknown": {
+      "unknown": 2,
+      "english": 1
+    }
+  },
+  "target": 0.95,
+  "message_only": false
+}
