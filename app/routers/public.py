@@ -1,11 +1,12 @@
 """Customer-facing pages: the ticket form, form submission, confirmation."""
 from fastapi import APIRouter, Depends, Form, Request
-from fastapi.responses import RedirectResponse
+from fastapi.responses import PlainTextResponse, RedirectResponse
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.schemas.ticket import TicketIn, friendly_errors
+from app.services.rate_limit import SUBMIT_LIMITER, client_key
 from app.services.tickets import create_ticket, get_ticket_by_number
 from app.web import render
 
@@ -44,6 +45,10 @@ def submit_form(request: Request, db: Session = Depends(get_db)):
 def submit_ticket(request: Request, db: Session = Depends(get_db),
                   customer_name: str = Form(""), customer_email: str = Form(""),
                   subject: str = Form(""), message: str = Form("")):
+    wait = SUBMIT_LIMITER.check(client_key(request))
+    if wait > 0:
+        return PlainTextResponse("Too many submissions from this address. Please wait a minute and try again.",
+                                 status_code=429, headers={"Retry-After": str(int(wait) + 1)})
     values = {"customer_name": customer_name, "customer_email": customer_email,
               "subject": subject, "message": message}
     try:

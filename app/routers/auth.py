@@ -8,6 +8,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.deps import session_user
 from app.services.auth import authenticate
+from app.services.rate_limit import LOGIN_FAILURE_LIMITER, client_key
 from app.web import render
 
 router = APIRouter()
@@ -32,8 +33,15 @@ def login_form(request: Request, db: Session = Depends(get_db), next: str = DEFA
 @router.post("/login")
 def login(request: Request, db: Session = Depends(get_db), email: str = Form(""),
           password: str = Form(""), next: str = Form(DEFAULT_AFTER_LOGIN)):
+    key = client_key(request)
+    wait = LOGIN_FAILURE_LIMITER.retry_after(key)
+    if wait > 0:
+        return render(request, db, "login.html", status_code=429, active="login",
+                      next=safe_next(next), email=email,
+                      error="Too many failed sign-in attempts. Please wait a minute and try again.")
     user = authenticate(db, email, password)
     if user is None:
+        LOGIN_FAILURE_LIMITER.hit(key)   # only failures count; a correct sign-in is never blocked
         # One generic message: do not reveal whether the email exists.
         return render(request, db, "login.html", status_code=401, active="login",
                       next=safe_next(next), email=email, error="Incorrect email or password.")
