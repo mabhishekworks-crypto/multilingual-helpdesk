@@ -16,6 +16,7 @@ All dates are the date of the change. Only implemented features are listed.
 - JSON import endpoint: `POST /api/tickets/import`.
 - Queue pages with live counts.
 - Staff sign-in with admin and agent roles, bcrypt password hashing, and protected pages.
+- Rate limiting: the ticket form (60 submissions a minute per address) and failed sign-in attempts (20 a minute per address). Successful sign-ins are never blocked.
 - Demo accounts created by `python -m scripts.create_demo_users` (development only).
 - Ticket detail page: conversation thread, customer details, classification with explanation, SLA timer, and History table.
 - Agent actions: internal notes, status changes, reroute with a required reason, category and urgency correction, and assignment. Each change writes an audit event. Reroutes and corrections are recorded for the reports.
